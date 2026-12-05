@@ -1,31 +1,42 @@
 class Solution {
 public:
     Node* copyRandomList(Node* head) {
-        if (head == nullptr) {
-            return nullptr;
-        }
-
-        unordered_map<Node*, Node*> mp;
-
-        // Step 1: Create a copy of every node.
+        if(!head)
+            return NULL;
+        
         Node* curr = head;
-
-        while (curr != nullptr) {
-            mp[curr] = new Node(curr->val);
-            curr = curr->next;
+        
+        while(curr) {
+            Node* currNext = curr->next;
+            curr->next = new Node(curr->val);
+            curr->next->next = currNext;
+            curr = currNext;
         }
-
-        // Step 2: Connect next and random pointers.
+        
+        //Deep copy of random pointers
         curr = head;
-
-        while (curr != nullptr) {
-            mp[curr]->next = mp[curr->next];
-            mp[curr]->random = mp[curr->random];
-
-            curr = curr->next;
+        while(curr && curr->next) {
+            if(curr->random == NULL) {
+                curr->next->random = NULL;
+            } else {
+                curr->next->random = curr->random->next;
+            }
+            curr = curr->next->next;
         }
-
-        // Step 3: Return the copied head.
-        return mp[head];
+        
+        //Deep copy of next pointers and recovering old linked list
+        Node* newHead = head->next;
+        Node* newCurr = newHead;
+        curr          = head;
+        while(curr && newCurr) {
+            curr->next    = curr->next ? curr->next->next : NULL;
+            
+            newCurr->next = newCurr->next ? newCurr->next->next : NULL;
+            
+            curr = curr->next;
+            newCurr = newCurr->next;
+        }
+       
+        return newHead;        
     }
 };
