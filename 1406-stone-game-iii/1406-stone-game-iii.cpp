@@ -1,64 +1,37 @@
 class Solution {
 public:
-    pair<int,int> t[50001][2];
+int t[50001];
+    int solve(int i, vector<int>& stoneValue) {
 
-    pair<int,int> solve(vector<int>& stoneValue, int i, int turn){
-
-        if(i >= stoneValue.size()){
-            return {0,0};
+        if(i == stoneValue.size()){
+            return 0;
         }
 
-        if(t[i][turn] != make_pair(INT_MIN, INT_MIN)){
-            return t[i][turn];
+        if(t[i] != -1){
+            return t[i];
         }
-
-        pair<int,int> best = {INT_MIN, INT_MIN};
-
         int sum = 0;
+        int ans = INT_MIN;
 
         for(int j = 1; j <= 3 && i+j <= stoneValue.size(); j++){
 
             sum += stoneValue[i+j-1];
 
-            if(turn == 1){
-
-                auto res = solve(stoneValue, i+j, 0);
-
-                res.first += sum;
-
-                if(res.first > best.first){
-                    best = res;
-                }
-
-            }else{
-
-                auto res = solve(stoneValue, i+j, 1);
-
-                res.second += sum;
-
-                if(res.second > best.second){
-                    best = res;
-                }
-            }
+            ans = max(ans, sum - solve(i+j, stoneValue));
         }
 
-        return t[i][turn] = best;
+        return t[i] =   ans;
     }
 
-    string stoneGameIII(vector<int>& stoneValue){
+    string stoneGameIII(vector<int>& stoneValue) {
+        memset(t,-1,sizeof(t));
+        int ans = solve(0, stoneValue);
 
-        for(int i = 0; i < stoneValue.size(); i++){
-            t[i][0] = {INT_MIN, INT_MIN};
-            t[i][1] = {INT_MIN, INT_MIN};
-        }
-
-        auto ans = solve(stoneValue, 0, 1);
-
-        if(ans.first > ans.second){
+        if(ans > 0)
             return "Alice";
-        }else if(ans.first < ans.second){
+
+        else if(ans < 0)
             return "Bob";
-        }
 
         return "Tie";
     }
