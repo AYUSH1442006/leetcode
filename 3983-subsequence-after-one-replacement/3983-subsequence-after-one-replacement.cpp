@@ -12,23 +12,21 @@ public:
 
         for(char ch : t){
 
-            // Match with replacement already allowed
             if(j < n && s[j] == ch){
                 j++;
             }
 
-            // Use replacement at the current character
             j = max(j, min(n, i+1));
 
-            // Match without replacement
             if(i < n && s[i] == ch){
                 i++;
             }
 
-            if(j == n)
+            if(j == n){
                 return true;
+            }
         }
 
-        return false;
+        return j == n;
     }
 };
